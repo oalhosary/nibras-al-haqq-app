@@ -2475,4 +2475,38 @@ build();setInterval(tick,5000);document.addEventListener('visibilitychange',func
 #adhanBar[hidden]{display:none}
 #adhanBar button{background:#fff;color:#123c33;border:0;border-radius:10px;padding:7px 14px;font-weight:600}
 </style>
+<style id="nibras-native-reminder">
+#nibrasReminderScreen{position:fixed!important;inset:0!important;z-index:2147483647!important;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom));background:linear-gradient(145deg,#09241f 0%,#123c33 58%,#735e37 100%);color:#fff;direction:rtl;text-align:center;font-family:Tahoma,"Segoe UI",sans-serif}
+#nibrasReminderScreen[hidden]{display:none!important}
+.nibras-reminder-card{width:min(92vw,430px);padding:26px 22px 22px;border:1px solid #d7b76d;border-radius:28px;background:linear-gradient(160deg,#ffffff12,#ffffff05);box-shadow:0 24px 70px #07181488,inset 0 1px 0 #ffffff22}
+.nibras-reminder-seal{width:82px;height:82px;margin:0 auto 18px;display:grid;place-items:center;border:1px solid #e2c980;border-radius:26px;background:#ffffff0d;color:#efd990;font-size:46px;box-shadow:0 12px 35px #0004}
+.nibras-reminder-title{margin:0;font-size:28px;line-height:1.45;color:#f3df9f}
+.nibras-reminder-body{margin:12px 0 20px;font-size:18px;line-height:1.8;color:#edf5f1}
+.nibras-reminder-time{display:inline-block;margin-bottom:12px;padding:6px 14px;border:1px solid #d6b76d;border-radius:999px;color:#e6ca86;font-size:14px}
+.nibras-reminder-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.nibras-reminder-actions button{min-width:130px;border:1px solid #d7b76d;border-radius:14px;padding:12px 14px;font-weight:700}
+.nibras-reminder-close{background:#f1d98a;color:#15372f}
+.nibras-reminder-open{background:#ffffff12;color:#fff}
+@media(prefers-reduced-motion:no-preference){.nibras-reminder-seal{animation:nibrasSeal 2.8s ease-in-out infinite}@keyframes nibrasSeal{50%{transform:scale(1.04);box-shadow:0 16px 45px #d7b76d33}}}
+</style>
+<script id="nibras-native-reminder-js">
+function showNativeReminder(kind,title,body){
+ let old=document.getElementById('nibrasReminderScreen');if(old)old.remove();
+ const screen=document.createElement('div');screen.id='nibrasReminderScreen';
+ const isPrayer=kind==='prayer';
+ const now=new Intl.DateTimeFormat('ar',{hour:'2-digit',minute:'2-digit'}).format(new Date());
+ screen.innerHTML='<div class="nibras-reminder-card"><div class="nibras-reminder-seal" aria-hidden="true">۞</div><div class="nibras-reminder-time">'+(isPrayer?now:'نِبْرَاسُ الْحَقِّ')+'</div><h1 class="nibras-reminder-title">'+(title||'نِبْرَاسُ الْحَقِّ')+'</h1><p class="nibras-reminder-body">'+(body||'')+'</p><div class="nibras-reminder-actions"><button type="button" class="nibras-reminder-close">تم</button><button type="button" class="nibras-reminder-open">'+(isPrayer?'فتح التطبيق':'اقرأ الآن')+'</button></div></div>';
+ document.body.appendChild(screen);
+ screen.querySelector('.nibras-reminder-close').onclick=()=>screen.remove();
+ screen.querySelector('.nibras-reminder-open').onclick=()=>{
+  screen.remove();
+  if(kind==='kahf')tab('quran');
+  else if(kind==='dhikr')tab('adhkar');
+  else tab('prayer');
+ };
+ if(isPrayer&&window.__adhan&&typeof window.__adhan.play==='function'){
+  window.__adhan.play(title.includes('الفجر')?'fajr':'normal',title.replace('وقت ',''));
+ }
+}
+</script>
 </body></html>

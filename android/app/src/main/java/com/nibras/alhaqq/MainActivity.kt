@@ -34,9 +34,15 @@ import java.util.concurrent.Executors
 
 class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
+    private var nativeReminderKind: String? = null
+    private var nativeReminderTitle: String? = null
+    private var nativeReminderBody: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        nativeReminderKind = intent?.getStringExtra("nibras_kind")
+        nativeReminderTitle = intent?.getStringExtra("nibras_title")
+        nativeReminderBody = intent?.getStringExtra("nibras_body")
         createNotificationChannel()
         requestPermissionsIfNeeded()
         recordOpen()
@@ -47,6 +53,15 @@ class MainActivity : AppCompatActivity() {
         configureWebView(webView)
         webView.addJavascriptInterface(NibrasBridge(this), "NibrasAndroid")
         webView.loadUrl("file:///android_asset/index.html")
+    }
+
+    private fun jsString(value: String): String {
+        val escaped = value
+            .replace("\\", "\\\\")
+            .replace("'", "\\'")
+            .replace("\n", "\\n")
+            .replace("\r", "")
+        return "'$escaped'"
     }
 
     private fun configureWebView(view: WebView) {
@@ -68,6 +83,15 @@ class MainActivity : AppCompatActivity() {
             override fun onPageFinished(view: WebView, url: String) {
                 super.onPageFinished(view, url)
                 schedulePrayersFromPage(view)
+                if (nativeReminderKind != null) {
+                    val kind = nativeReminderKind ?: "reminder"
+                    val title = jsString(nativeReminderTitle ?: "")
+                    val body = jsString(nativeReminderBody ?: "")
+                    view.evaluateJavascript(
+                        "setTimeout(function(){if(typeof showNativeReminder==='function')showNativeReminder('$kind',$title,$body)},350)",
+                        null
+                    )
+                }
             }
         }
         view.webChromeClient = object : WebChromeClient() {
