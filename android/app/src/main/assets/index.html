@@ -554,8 +554,8 @@ body.tafsir-open{overflow:hidden}
 </style>
 <style id="page-mark-style">
 /* علامة الصفحة: مكانها أعلى الصفحة، وتصير بنية عند الحفظ */
-#pageReader .page-mark{position:absolute;top:-3px;left:50%;transform:translateX(-50%);width:36px;height:44px;padding:0;border:0;background:none;cursor:pointer;z-index:3;line-height:0}
-#pageReader .page-mark svg{width:24px;height:38px;fill:transparent;stroke:#b08a62;stroke-width:1.5;stroke-dasharray:3 2.5;stroke-linejoin:round}
+#pageReader .page-mark{position:absolute;top:-10px;left:50%;transform:translateX(-50%) scale(.78);width:32px;height:36px;padding:0;border:0;background:none;cursor:pointer;z-index:3;line-height:0}
+#pageReader .page-mark svg{width:20px;height:32px;fill:transparent;stroke:#b08a62;stroke-width:1.5;stroke-dasharray:3 2.5;stroke-linejoin:round}
 #pageReader .page-mark.saved svg{fill:#7a4a21;stroke:#5a3414;stroke-dasharray:none;filter:drop-shadow(0 2px 2px #0004)}
 .dock button.saved,#bookmarkCurrent.saved{color:#7a4a21}
 .dock button.saved svg{fill:#7a4a21;stroke:#7a4a21}
@@ -1580,8 +1580,12 @@ function markStory(i){state.storiesRead=state.storiesRead||[];if(!state.storiesR
 
  /* حجم الخط ووضع القراءة */
  function applyQs(){state.qs=Math.max(.7,Math.min(1.8,state.qs||1));document.documentElement.style.setProperty('--qs',state.qs)}
- $('qPlus').onclick=()=>{state.qs=Math.round(((state.qs||1)+.1)*10)/10;save();applyQs()};
- $('qMinus').onclick=()=>{state.qs=Math.round(((state.qs||1)-.1)*10)/10;save();applyQs()};
+ function changePageFont(delta){
+  state.qs=Math.max(.7,Math.min(1.8,Math.round(((state.qs||1)+delta)*10)/10));
+  save();applyQs();showPage(state.lastPage||1);
+ }
+ $('qPlus').onclick=()=>changePageFont(.1);
+ $('qMinus').onclick=()=>changePageFont(-.1);
  applyQs();
  $('focusBtn').onclick=()=>{
   document.body.classList.add('focus');
