@@ -145,7 +145,7 @@ body.focus #focusExit{display:block;position:fixed;top:12px;left:12px;z-index:40
  .pagebar .btn,.pagecount{font-size:13px}
  .pagecount{gap:4px}
  .pagecount input{width:56px;padding:4px}
- #markPageRead{width:100%;margin-top:6px}
+ #markPageRead{display:none!important}
  .toolbar input,.toolbar select,.field,.pagecount input{font-size:16px}
 }
 @media(max-width:760px){
@@ -283,7 +283,7 @@ body.focus #indexShade{display:none}
  body.focus #quran .pagebar{bottom:calc(12px + env(safe-area-inset-bottom))}
  .pagerow{display:flex;justify-content:space-between;align-items:center}
  .pagerow .btn{border:0;background:var(--soft);border-radius:999px;padding:5px 14px}
- .dock{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+ .dock{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
  .dock button{border:0;background:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0;border-radius:14px;font-size:10.5px;line-height:1.5;white-space:nowrap}
  .dock button:active,.dock button.on{background:var(--soft);color:var(--green2)}
  [data-theme="dark"] .dock button.on{color:#a7d6bf}
@@ -2715,6 +2715,15 @@ function showNativeReminder(kind,title,body){
   };
   dock.appendChild(b);
  }
+  if(dock&&!dock.querySelector('[data-for="markPageRead"]')){
+   const b=document.createElement('button');
+   b.type='button';b.dataset.for='markPageRead';
+   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Прочитал';
+   b.onclick=function(){
+    if(typeof document.getElementById==='function')document.getElementById('markPageRead')?.click();
+   };
+   dock.appendChild(b);
+  }
  const loc=document.getElementById('locateBtn');
  if(loc&&window.NibrasAndroid){
   loc.onclick=function(){
