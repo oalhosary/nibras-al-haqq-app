@@ -171,6 +171,20 @@ body.focus #indexShade{display:none}
  #quran .quran-content>.card:first-child .toolbar .btn{padding:5px 10px;font-size:12px}
  #quran .quran-content>.card{margin-bottom:8px}
 }
+@media(max-width:760px){
+ .top{padding-top:max(12px,env(safe-area-inset-top));border-top:1px solid #d7b76d55;border-bottom:1px solid #d7b76d55;box-shadow:0 8px 22px #07181433}
+ body:has(#quran.active) .top{padding-top:max(8px,env(safe-area-inset-top))}
+ .toprow{display:grid!important;grid-template-columns:minmax(0,1fr) 46px;align-items:center;gap:10px}
+ .toprow .brand{min-width:0}
+ .toprow .brand h1{font-size:28px!important;line-height:1.4!important}
+ .toprow .brand small{font-size:13px!important;line-height:1.35!important}
+ .toprow .actions{display:block!important;width:46px!important}
+ .toprow .actions #exportBtn,.toprow .actions #importBtn{display:none!important}
+ .toprow #themeBtn{width:46px;height:46px;padding:0!important;border-radius:50%;font-size:0!important;display:grid;place-items:center;position:relative}
+ .toprow #themeBtn:before{content:'☾';font-size:21px;line-height:1}
+ html[data-theme="dark"] .toprow #themeBtn:before{content:'☀'}
+ html[data-theme="sepia"] .toprow #themeBtn:before{content:'◐'}
+}
 /* شريط الأدوات العصري على الجوال */
 .dock{display:none}
 @media(max-width:760px){
