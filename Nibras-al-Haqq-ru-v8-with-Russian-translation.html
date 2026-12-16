@@ -160,9 +160,9 @@ body.focus .pagebar{bottom:0}
 body.focus #indexShade{display:none}
 /* صفحة أصغر على الجوال */
 @media(max-width:760px){
- .pageview{font-size:calc(20.5px*var(--qs,1));line-height:2.3;min-height:0}
- .pageview .bism{line-height:2;margin:0;padding:0}
- .pageview h2{font-size:19px;line-height:1.9;margin:0 0 6px;padding:0 8px 4px}
+ .pageview{font-size:calc(16.5px*var(--qs,1));line-height:1.72;min-height:0}
+ .pageview .bism{font-size:20px;line-height:1.45;margin:0;padding:0}
+ .pageview h2{font-size:16px;line-height:1.55;margin:0 0 4px;padding:0 8px 2px}
  #quran .readerhead h3,#surahSelect{display:none}
  #quran .readerhead .actions{flex-wrap:nowrap;width:100%;gap:4px}
  #quran .readerhead .btn{flex:auto;padding:6px 4px;font-size:12px;white-space:nowrap}
@@ -946,13 +946,13 @@ body.focus #barsHandle{
 @media(max-width:760px){
  #pageReader .quran-translation,
  body.focus #pageReader .quran-translation{
-  margin:2px 10px 8px!important;
-  padding:0 5px!important;
-  font-size:11.5px!important;
-  line-height:1.45!important;
+  margin:1px 8px 5px!important;
+  padding:0 4px!important;
+  font-size:9.5px!important;
+  line-height:1.25!important;
  }
  body.focus #pageReader{
-  line-height:2.05!important;
+  line-height:1.72!important;
  }
 }
 </style>
@@ -2070,6 +2070,23 @@ run();
  #pageReader .hizb-q{font-size:6px!important}
  #pageReader .hizb-w{font-size:9px!important}
  #pageReader .hizb-n{font-size:8px!important}
+}
+</style>
+<style id="compact-mushaf-mobile">
+@media(max-width:760px){
+ #pageReader{min-height:0!important;padding:6px 8px!important;margin:6px 3px 8px!important;overflow:hidden}
+ body.focus #pageReader{font-size:16px!important;line-height:1.55!important}
+ body:not(.focus) #pageReader{font-size:16px!important;line-height:1.55!important}
+ #pageReader .page-meta{margin-bottom:3px!important;padding:0!important}
+ #pageReader h2{font-size:15px!important;line-height:1.35!important;margin:2px 0 3px!important;padding:0 44px 2px!important}
+ #pageReader .bism{font-size:17px!important;line-height:1.25!important;margin:0 0 2px!important;padding:0!important}
+ #pageReader .page-juz,#pageReader .page-surah{font-size:12px!important;line-height:1.25!important;padding:0 8px 2px!important}
+ #pageReader .quran-translation{font-size:8.5px!important;line-height:1.12!important;margin:0 7px 3px!important;padding:0!important}
+ #pageReader .ayah-mk{width:20px!important;height:20px!important;min-width:20px!important;font-size:8px!important;margin:0 3px!important}
+ #pageReader .hizb-margin{transform:scale(.78)!important;transform-origin:center right!important;height:54px!important;width:24px!important}
+ #pageReader .hizb-q{font-size:5px!important}
+ #pageReader .hizb-w{font-size:7px!important}
+ #pageReader .hizb-n{font-size:7px!important}
 }
 </style>
 <style id="reading-mode">
