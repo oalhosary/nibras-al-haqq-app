@@ -185,6 +185,89 @@ body.focus #indexShade{display:none}
  html[data-theme="dark"] .toprow #themeBtn:before{content:'☀'}
  html[data-theme="sepia"] .toprow #themeBtn:before{content:'◐'}
 }
+@media(max-width:760px){
+ body.focus{
+  padding-bottom:0!important;
+  overflow:hidden;
+  background:var(--panel);
+ }
+ body.focus #bottomNav,
+ body.focus .bottomnav,
+ body.focus .moresheet,
+ body.focus #quran .pagebar,
+ body.focus #quran .readerhead,
+ body.focus #quran .quran-sidebar,
+ body.focus #quran .quran-content>.card:first-child,
+ body.focus .top,
+ body.focus .nav,
+ body.focus .footer{
+  display:none!important;
+ }
+ body.focus .shell{
+  max-width:none;
+  height:100dvh;
+  padding:0;
+  overflow:hidden;
+ }
+ body.focus #quran,
+ body.focus #quran .quran-layout,
+ body.focus #quran .quran-content,
+ body.focus #pageCard,
+ body.focus #pageReader{
+  width:100%!important;
+  max-width:none!important;
+  height:100dvh;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+ }
+ body.focus #quran .quran-layout{
+  display:block;
+ }
+ body.focus #pageCard{
+  display:block;
+  padding:0!important;
+  background:var(--panel);
+ }
+ body.focus #pageReader{
+  min-height:100dvh!important;
+  height:100dvh;
+  overflow:auto;
+  padding:calc(max(58px,env(safe-area-inset-top))) 10px calc(24px + env(safe-area-inset-bottom));
+  border:0!important;
+  box-sizing:border-box;
+  border-radius:0!important;
+  line-height:2.35;
+ }
+ body.focus #focusExit{
+  display:grid!important;
+  position:fixed!important;
+  top:max(10px,env(safe-area-inset-top))!important;
+  left:12px!important;
+  right:auto!important;
+  z-index:2147483647!important;
+  width:46px;
+  height:46px;
+  padding:0;
+  place-items:center;
+  border-radius:50%;
+  border:1px solid #d7b76d;
+  background:#1d5b4b;
+  color:#fff;
+  box-shadow:0 8px 22px #0a1e19aa;
+  font-size:0;
+ }
+ body.focus #focusExit:before{
+  content:"×";
+  font-size:26px;
+  line-height:1;
+ }
+ body.focus #quran .tafsir-notice,
+ body.focus #markPageRead{
+  display:none!important;
+ }
+}
 /* شريط الأدوات العصري على الجوال */
 .dock{display:none}
 @media(max-width:760px){
@@ -1443,8 +1526,17 @@ function markStory(i){state.storiesRead=state.storiesRead||[];if(!state.storiesR
  $('qPlus').onclick=()=>{state.qs=Math.round(((state.qs||1)+.1)*10)/10;save();applyQs()};
  $('qMinus').onclick=()=>{state.qs=Math.round(((state.qs||1)-.1)*10)/10;save();applyQs()};
  applyQs();
- $('focusBtn').onclick=()=>{document.body.classList.add('focus');window.scrollTo({top:0})};
- $('focusExit').onclick=()=>document.body.classList.remove('focus');
+ $('focusBtn').onclick=()=>{
+  document.body.classList.add('focus');
+  window.scrollTo({top:0});
+  const reader=$('pageReader');
+  if(reader){reader.scrollTop=0;setTimeout(()=>{if(typeof fitPage==='function')fitPage()},50)}
+ };
+ $('focusExit').onclick=()=>{
+  document.body.classList.remove('focus');
+  window.scrollTo({top:0});
+  setTimeout(()=>{if(typeof fitPage==='function')fitPage()},50);
+ };
  document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('focus')});
 
  /* الرئيسية: حلقة التقدم، متابعة القراءة، أسبوع */
