@@ -2041,7 +2041,18 @@ run();
 </script>
 
 <style id="hizb-visible-fix">#pageReader{overflow:visible!important}#pageReader .hizb-margin{display:inline-flex!important;z-index:4}
-@media(max-width:760px){#pageReader .hizb-margin{right:-23px!important;width:30px;height:68px}}</style>
+@media(max-width:760px){#pageReader .hizb-margin{right:4px!important;width:28px;height:64px;z-index:5}}
+<style id="quran-numbers-hizb-fix">
+@media(max-width:760px){
+ #pageReader .ayah-mk{display:inline-grid!important;min-width:24px;width:24px;height:24px;font-size:10px!important;margin:0 5px!important;box-shadow:0 0 0 1px #fffaec,0 0 0 2px #1d5b4b!important;vertical-align:middle!important}
+ #pageReader .hizb-margin{display:inline-flex!important;visibility:visible!important;opacity:1!important;right:4px!important;width:28px;height:64px;overflow:visible!important}
+ #pageReader .hizb-q{font-size:6px!important}
+ #pageReader .hizb-w{font-size:9px!important}
+ #pageReader .hizb-n{font-size:8px!important;margin-top:4px!important}
+ body.focus #focusExit:before{content:"×"!important;font-size:24px!important}
+ body.focus #focusExit:after{content:none!important}
+}
+</style>
 <style id="reading-mode">
 html:has(body.focus),body.focus{overflow:hidden!important}
 body.focus *{visibility:hidden}
@@ -2050,7 +2061,7 @@ body.focus::before{content:"";position:fixed;inset:0;background:#fffaec;z-index:
 body.focus #pageReader{position:fixed!important;z-index:9001;margin:0!important;box-sizing:border-box!important;min-height:0!important;height:auto!important;max-width:720px!important;left:0;right:0;margin-inline:auto!important;width:calc(100% - 24px);top:calc(env(safe-area-inset-top,0px) + 44px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
 body.focus #tafsirModal{z-index:9100}
 body.focus #focusExit{display:block!important;position:fixed;z-index:9002;top:calc(env(safe-area-inset-top,0px) + 5px);left:12px;width:34px;height:34px;padding:0;border-radius:50%;font-size:0;opacity:.75}
-body.focus #focusExit::after{content:"✕";font-size:16px}
+body.focus #focusExit::after{content:none!important}
 </style>
 <script id="reading-mode-js">
 (()=>{const b=document.body;let on=false;
