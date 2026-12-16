@@ -898,7 +898,14 @@ body{direction:ltr;text-align:left}
 .surah,.storycard,.hadith-item,.tjlege,.prayer-check-time{text-align:left}
 .eyebrow{direction:ltr}@media(max-width:600px){.brand small span{white-space:normal;font-size:.7em}.brand small{flex-wrap:wrap}}
 </style>
-<style id="quran-ru-style">.quran-translation{direction:ltr!important;text-align:left!important;margin:10px 18px 16px;padding:10px 14px;border-left:3px solid var(--gold);border-radius:8px;background:var(--soft);color:var(--muted);font:16px/1.75 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}.quran-translation-source{direction:ltr;text-align:left;margin:0 0 12px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--muted);font-size:13px}</style>
+<style id="quran-ru-style">
+.quran-translation{display:block!important;clear:both!important;direction:ltr!important;text-align:left!important;unicode-bidi:isolate;box-sizing:border-box;width:calc(100% - 36px);max-width:720px;margin:8px auto 14px;padding:8px 12px;border:0!important;border-right:3px solid var(--gold)!important;border-radius:8px;background:var(--soft);color:var(--muted);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px!important;line-height:1.75!important;white-space:normal;overflow-wrap:anywhere}
+.quran-translation-source{direction:ltr;text-align:left;margin:0 0 12px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--muted);font-size:13px}
+@media(max-width:760px){
+ #pageReader .quran-translation{width:calc(100% - 20px);margin:6px auto 10px;padding:7px 10px;font-size:13px!important;line-height:1.55!important}
+ body:not(.focus) #pageReader{font-size:calc(20.5px*var(--qs,1))}
+}
+</style>
 </head>
 <body>
 <noscript><div style="position:sticky;top:0;z-index:99999;background:#fff3cd;color:#3b2f1e;padding:14px 16px;text-align:center;font:16px/1.8 Tahoma,sans-serif;border-bottom:2px solid #bd9954;direction:rtl">⚠️ Этот просмотрщик не запускает инструменты страницы (навигацию и кнопки). Откройте файл в браузере, например <b>Safari</b> или <b>Chrome</b> чтобы всё работало полностью.</div></noscript>
