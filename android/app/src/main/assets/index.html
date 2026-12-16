@@ -906,6 +906,56 @@ body{direction:ltr;text-align:left}
  body:not(.focus) #pageReader{font-size:calc(20.5px*var(--qs,1))}
 }
 </style>
+<style id="quran-translation-separated">
+#pageReader .quran-translation,
+body.focus #pageReader .quran-translation{
+ display:block!important;
+ float:none!important;
+ clear:both!important;
+ width:auto!important;
+ max-width:none!important;
+ direction:ltr!important;
+ text-align:left!important;
+ unicode-bidi:isolate;
+ margin:3px 18px 10px!important;
+ padding:0 8px!important;
+ border:0!important;
+ border-right:0!important;
+ border-left:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ color:var(--muted)!important;
+ font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;
+ font-size:14px!important;
+ line-height:1.6!important;
+ white-space:normal!important;
+ overflow-wrap:anywhere;
+}
+body.focus #bottomNav,
+body.focus .bottomnav,
+body.focus #quran .pagebar,
+body.focus #quran .dock,
+body.focus #quran .readerhead,
+body.focus #quran .quran-content>.card:first-child,
+body.focus #markPageRead,
+body.focus #barsHandle{
+ display:none!important;
+ visibility:hidden!important;
+}
+@media(max-width:760px){
+ #pageReader .quran-translation,
+ body.focus #pageReader .quran-translation{
+  margin:2px 10px 8px!important;
+  padding:0 5px!important;
+  font-size:11.5px!important;
+  line-height:1.45!important;
+ }
+ body.focus #pageReader{
+  line-height:2.05!important;
+ }
+}
+</style>
 </head>
 <body>
 <noscript><div style="position:sticky;top:0;z-index:99999;background:#fff3cd;color:#3b2f1e;padding:14px 16px;text-align:center;font:16px/1.8 Tahoma,sans-serif;border-bottom:2px solid #bd9954;direction:rtl">⚠️ Этот просмотрщик не запускает инструменты страницы (навигацию и кнопки). Откройте файл в браузере, например <b>Safari</b> или <b>Chrome</b> чтобы всё работало полностью.</div></noscript>
