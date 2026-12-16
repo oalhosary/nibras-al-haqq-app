@@ -472,10 +472,10 @@ body.focus #indexShade{display:none}
 }
 /* هوامش ثابتة ومتساوية لكل الصفحات، والعلامة على الإطار لا تأخذ من مساحة الكتابة */
 #pageReader{padding-left:28px;padding-right:28px}
-#pageReader .hizb-margin{right:4px;left:auto}
+#pageReader .hizb-margin{right:-20px;left:auto}
 @media(max-width:760px){
  #pageReader{padding-left:16px;padding-right:16px}
- #pageReader .hizb-margin{right:3px;left:auto}
+ #pageReader .hizb-margin{right:-19px;left:auto}
 }
 /* تناسق الصفحة: علامة أصغر، وسطور متساوية بأقل فراغ بين الكلمات */
 .aya-end{white-space:nowrap}
@@ -485,13 +485,13 @@ body.focus #indexShade{display:none}
 .hizb-q{font-size:8.5px}
 .hizb-w{font-size:14px;line-height:1}
 .hizb-n{font-size:10px;margin-top:8px}
-#pageReader .hizb-margin{right:3px;left:auto}
+#pageReader .hizb-margin{right:-29px;left:auto}
 @media(max-width:760px){
  .hizb-margin{width:32px;height:70px}
  .hizb-q{font-size:6px}
  .hizb-w{font-size:10px}
  .hizb-n{font-size:8px;margin-top:6px}
- #pageReader .hizb-margin{right:3px;left:auto}
+ #pageReader .hizb-margin{right:-19px;left:auto}
 }
 /* مسافة صغيرة ثابتة بين الكلمة وعلامة الوقف حتى لا تلتصق بالحرف */
 #pageReader .waqf-mark,#ayahReader .waqf-mark,#memorizeText .waqf-mark{display:inline-block;width:.3em;margin:0;text-align:center;text-align-last:center;line-height:0;top:-.6em}
@@ -537,14 +537,14 @@ body.tafsir-open{overflow:hidden}
 #pageReader h2::after{left:10px}
 #pageReader .bism{color:#1d6b55}
 /* علامة الحزب على الإطار بجانب الصفحة */
-#pageReader .hizb-margin{right:3px;left:auto;z-index:2}
+#pageReader .hizb-margin{right:-21px;left:auto;z-index:2}
 @media(max-width:760px){
  #pageReader{--bw:11px;padding:8px 10px;margin:9px 5px 14px;box-shadow:0 6px 18px #0002}
  #pageReader h2{font-size:19px;line-height:2.1;padding:0 56px 3px}
  #pageReader h2::before,#pageReader h2::after{width:46px;height:17px}
  #pageReader h2::before{right:7px}
  #pageReader h2::after{left:7px}
- #pageReader .hizb-margin{right:3px;left:auto}
+ #pageReader .hizb-margin{right:-19px;left:auto}
 }
 </style>
 <style id="waqf-tune">
@@ -2045,12 +2045,31 @@ run();
 <style id="quran-numbers-hizb-fix">
 @media(max-width:760px){
  #pageReader .ayah-mk{display:inline-grid!important;min-width:24px;width:24px;height:24px;font-size:10px!important;margin:0 5px!important;box-shadow:0 0 0 1px #fffaec,0 0 0 2px #1d5b4b!important;vertical-align:middle!important}
- #pageReader .hizb-margin{display:inline-flex!important;visibility:visible!important;opacity:1!important;right:3px!important;left:auto!important;width:28px;height:64px;overflow:visible!important}
+ #pageReader .hizb-margin{display:inline-flex!important;visibility:visible!important;opacity:1!important;position:absolute!important;right:-22px!important;left:auto!important;top:auto!important;transform:none!important;width:28px;height:64px;margin:0!important;overflow:visible!important;z-index:5!important}
  #pageReader .hizb-q{font-size:6px!important}
  #pageReader .hizb-w{font-size:9px!important}
  #pageReader .hizb-n{font-size:8px!important;margin-top:4px!important}
  body.focus #focusExit:before{content:"×"!important;font-size:24px!important}
  body.focus #focusExit:after{content:none!important}
+}
+</style>
+<style id="hizb-margins-only">
+@media(max-width:760px){
+ #pageReader{overflow:visible!important;padding-left:34px!important;padding-right:34px!important}
+ #pageReader .hizb-margin{
+  position:absolute!important;
+  right:-24px!important;
+  left:auto!important;
+  top:auto!important;
+  transform:none!important;
+  margin:0!important;
+  width:28px!important;
+  height:64px!important;
+  z-index:20!important;
+ }
+ #pageReader .hizb-q{font-size:6px!important}
+ #pageReader .hizb-w{font-size:9px!important}
+ #pageReader .hizb-n{font-size:8px!important}
 }
 </style>
 <style id="reading-mode">
