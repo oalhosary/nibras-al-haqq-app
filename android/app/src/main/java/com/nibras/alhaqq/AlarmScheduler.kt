@@ -26,8 +26,8 @@ class AlarmScheduler(private val context: Context) {
             val millis = dt?.atZone(ZoneId.systemDefault())?.toInstant()?.toEpochMilli() ?: return@forEachIndexed
             if (millis <= System.currentTimeMillis()) return@forEachIndexed
             val intent = Intent(context, NotificationReceiver::class.java).apply {
-                putExtra("title", "وقت $title")
-                putExtra("body", "حان وقت صلاة $title")
+                putExtra("title", "Время намаза: $title")
+                putExtra("body", "Наступило время намаза $title")
                 putExtra("kind", "prayer")
             }
             val pending = PendingIntent.getBroadcast(
@@ -43,8 +43,8 @@ class AlarmScheduler(private val context: Context) {
     fun scheduleDailyDhikr() {
         val alarmManager = context.getSystemService(AlarmManager::class.java)
         val intent = Intent(context, NotificationReceiver::class.java).apply {
-            putExtra("title", "ذكر اليوم")
-            putExtra("body", "سبحان الله وبحمده")
+            putExtra("title", "Зикр дня")
+            putExtra("body", "СубханАллах ва бихамдихи")
             putExtra("kind", "dhikr")
         }
         val pending = PendingIntent.getBroadcast(
@@ -63,8 +63,8 @@ class AlarmScheduler(private val context: Context) {
     fun scheduleFridayKahf() {
         val alarmManager = context.getSystemService(AlarmManager::class.java)
         val intent = Intent(context, NotificationReceiver::class.java).apply {
-            putExtra("title", "تذكير يوم الجمعة")
-            putExtra("body", "لا تنس قراءة سورة الكهف")
+            putExtra("title", "Напоминание в пятницу")
+            putExtra("body", "Не забудьте прочитать суру Аль-Кахф")
             putExtra("kind", "kahf")
         }
         val pending = PendingIntent.getBroadcast(

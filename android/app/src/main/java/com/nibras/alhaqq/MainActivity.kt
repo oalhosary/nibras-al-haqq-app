@@ -131,10 +131,10 @@ class MainActivity : AppCompatActivity() {
         val alarms = mutableListOf<Triple<String, String, String>>()
         try {
             val root = JSONArray(json)
+            val names = listOf("fajr" to "Фаджр", "dhuhr" to "Зухр", "asr" to "Аср", "maghrib" to "Магриб", "isha" to "Иша")
             for (i in 0 until root.length()) {
                 val row = root.getJSONObject(i)
                 val date = row.getString("date")
-                val names = listOf("fajr" to "الفجر", "dhuhr" to "الظهر", "asr" to "العصر", "maghrib" to "المغرب", "isha" to "العشاء")
                 for ((key, title) in names) {
                     val time = row.optString(key)
                     if (time.matches(Regex("\\d{2}:\\d{2}"))) alarms.add(Triple(date, time, title))
