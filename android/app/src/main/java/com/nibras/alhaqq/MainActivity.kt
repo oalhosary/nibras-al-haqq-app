@@ -10,6 +10,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.location.LocationManager
 import android.os.Build
 import android.os.Bundle
 import android.webkit.JavascriptInterface
@@ -159,6 +160,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun requestPermissionsIfNeeded() {
+        val locationPermissions = arrayOf(
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        )
+        val missingLocation = locationPermissions.any {
+            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (missingLocation) {
+            ActivityCompat.requestPermissions(this, locationPermissions, 101)
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -206,6 +217,31 @@ class MainActivity : AppCompatActivity() {
     }
 
     class NibrasBridge(private val context: Context) {
+        @JavascriptInterface
+        fun getLocation(): String {
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED
+            ) {
+                return "{\"error\":\"permission\"}"
+            }
+            val manager = context.getSystemService(LocationManager::class.java)
+            val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+            val location = providers
+                .mapNotNull { provider ->
+                    try {
+                        manager.getLastKnownLocation(provider)
+                    } catch (_: Exception) {
+                        null
+                    }
+                }
+                .maxByOrNull { it.time }
+            return if (location != null) {
+                "{\"lat\":${location.latitude},\"lon\":${location.longitude}}"
+            } else {
+                "{\"error\":\"unavailable\"}"
+            }
+        }
+
         @JavascriptInterface
         fun setAnalyticsEndpoint(endpoint: String) {
             context.getSharedPreferences("nibras", Context.MODE_PRIVATE)

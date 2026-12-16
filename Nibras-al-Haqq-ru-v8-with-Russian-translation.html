@@ -186,7 +186,7 @@ body.focus #indexShade{display:none}
  body.focus #quran .pagebar{bottom:calc(12px + env(safe-area-inset-bottom))}
  .pagerow{display:flex;justify-content:space-between;align-items:center}
  .pagerow .btn{border:0;background:var(--soft);border-radius:999px;padding:5px 14px}
- .dock{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+ .dock{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
  .dock button{border:0;background:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0;border-radius:14px;font-size:10.5px;line-height:1.5;white-space:nowrap}
  .dock button:active,.dock button.on{background:var(--soft);color:var(--green2)}
  [data-theme="dark"] .dock button.on{color:#a7d6bf}
@@ -2508,5 +2508,43 @@ function showNativeReminder(kind,title,body){
   window.__adhan.play(title.includes('Фаджр')?'fajr':'normal',title.replace('Время намаза: ',''));
  }
 }
+</script>
+<script id="nibras-mobile-fixes">
+(function(){
+ const dock=document.querySelector('#quran .dock');
+ if(dock&&!dock.querySelector('[data-for="translationBtn"]')){
+  const b=document.createElement('button');
+  b.type='button';b.dataset.for='translationBtn';
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h10M9 3v2M13 5c-.7 5-3.8 8.7-8 11M7 8c1.6 2.5 3.7 4.5 6.5 6M14 9h6l-3 10-3-10zm2 5h2"/></svg>Перевод';
+  b.onclick=function(){
+   if(typeof toggleQuranTranslation==='function')toggleQuranTranslation();
+   b.classList.toggle('on',window.RU_TRANSLATION_ENABLED);
+  };
+  dock.appendChild(b);
+ }
+ const loc=document.getElementById('locateBtn');
+ if(loc&&window.NibrasAndroid){
+  loc.onclick=function(){
+   try{
+    const raw=NibrasAndroid.getLocation(),data=JSON.parse(raw);
+    if(data.error==='permission'){toast('Разрешите доступ к местоположению в настройках приложения');return}
+    if(data.error){toast('Не удалось получить местоположение; введите координаты вручную');return}
+    document.getElementById('latitude').value=Number(data.lat).toFixed(4);
+    document.getElementById('longitude').value=Number(data.lon).toFixed(4);
+    document.getElementById('cityName').value='Моё текущее местоположение';
+    document.getElementById('tzOffset').value='';
+    if(typeof prayerSettings==='object'){
+     prayerSettings.lat=data.lat;prayerSettings.lon=data.lon;prayerSettings.city='Моё текущее местоположение';
+     prayerSettings.locationConfirmed=true;prayerSettings.tz='';
+     if(typeof savePS==='function')savePS();
+    }
+    const notice=document.getElementById('locationNotice');if(notice)notice.style.display='none';
+    if(typeof renderPrayer==='function')renderPrayer();
+    if(typeof renderHome==='function')renderHome();
+    toast('Местоположение определено');
+   }catch(e){toast('Не удалось получить местоположение')}
+  };
+ }
+})();
 </script>
 </body></html>
