@@ -403,6 +403,26 @@ class MainActivity : AppCompatActivity() {
 
     class NibrasBridge(private val context: Context) {
         @JavascriptInterface
+        fun playAdhan(kind: String) {
+            val title = if (kind == "fajr") "الفجر" else "الظهر"
+            val intent = Intent(context, AdhanService::class.java).apply {
+                putExtra("prayerTitle", title)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent)
+            } else {
+                context.startService(intent)
+            }
+        }
+
+        @JavascriptInterface
+        fun stopAdhan() {
+            context.startService(
+                Intent(context, AdhanService::class.java).setAction(AdhanService.ACTION_STOP)
+            )
+        }
+
+        @JavascriptInterface
         fun getLocation(): String {
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
                 ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED
