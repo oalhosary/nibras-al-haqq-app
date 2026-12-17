@@ -15,6 +15,8 @@ import android.content.pm.PackageManager
 import android.location.LocationManager
 import android.os.Build
 import android.os.Bundle
+import android.graphics.BitmapFactory
+import android.net.Uri
 import android.webkit.JavascriptInterface
 import android.webkit.GeolocationPermissions
 import android.webkit.WebChromeClient
@@ -25,8 +27,11 @@ import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import org.json.JSONArray
+import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.time.LocalDate
@@ -57,6 +62,7 @@ class MainActivity : AppCompatActivity() {
         configureWebView(webView)
         webView.addJavascriptInterface(NibrasBridge(this), "NibrasAndroid")
         webView.loadUrl("file:///android_asset/index.html")
+        checkForAppUpdate()
     }
 
     private fun jsString(value: String): String {
@@ -182,6 +188,21 @@ class MainActivity : AppCompatActivity() {
             if (!prefs.getBoolean("reminders_sound_v1", false)) {
                 prefs.edit().putBoolean("reminders_sound_v1", true).apply()
             }
+
+            val updateChannel = NotificationChannel(
+                "nibras-updates",
+                "تحديثات نبراس",
+                NotificationManager.IMPORTANCE_DEFAULT
+            )
+            updateChannel.description = "إشعارات توفر إصدار جديد من التطبيق"
+            updateChannel.setSound(
+                RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            manager.createNotificationChannel(updateChannel)
         }
     }
 
@@ -257,6 +278,91 @@ class MainActivity : AppCompatActivity() {
         } else if (requestCode == 101) {
             requestExactAlarmIfNeeded()
         }
+    }
+
+    private fun checkForAppUpdate() {
+        Executors.newSingleThreadExecutor().execute {
+            try {
+                val connection = URL(
+                    "https://api.github.com/repos/oalhosary/nibras-al-haqq-app/releases/latest"
+                ).openConnection() as HttpURLConnection
+                connection.requestMethod = "GET"
+                connection.setRequestProperty("Accept", "application/vnd.github+json")
+                connection.connectTimeout = 10000
+                connection.readTimeout = 10000
+                if (connection.responseCode != HttpURLConnection.HTTP_OK) return@execute
+
+                val release = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+                val tag = release.optString("tag_name").trim()
+                val latestVersion = parseVersion(tag)
+                val currentVersion = parseVersion(BuildConfig.VERSION_NAME)
+                if (latestVersion <= currentVersion) return@execute
+
+                var apkUrl = release.optString("html_url")
+                val assets = release.optJSONArray("assets")
+                if (assets != null) {
+                    for (i in 0 until assets.length()) {
+                        val asset = assets.getJSONObject(i)
+                        val name = asset.optString("name").lowercase()
+                        if (name.endsWith(".apk")) {
+                            apkUrl = asset.optString("browser_download_url", apkUrl)
+                            break
+                        }
+                    }
+                }
+                val finalUrl = apkUrl
+                runOnUiThread { showUpdateAvailable(tag, finalUrl) }
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    private fun parseVersion(tag: String): Int {
+        val numbers = Regex("(\\d+)").findAll(tag).map { it.value }.toList()
+        if (numbers.isEmpty()) return BuildConfig.VERSION_CODE
+        val major = numbers.getOrNull(0)?.toIntOrNull() ?: 0
+        val minor = numbers.getOrNull(1)?.toIntOrNull() ?: 0
+        val patch = numbers.getOrNull(2)?.toIntOrNull() ?: 0
+        return major * 10000 + minor * 100 + patch
+    }
+
+    private fun showUpdateAvailable(tag: String, downloadUrl: String) {
+        val prefs = getSharedPreferences("nibras", Context.MODE_PRIVATE)
+        val lastTag = prefs.getString("last_update_notification_tag", "")
+        if (lastTag != tag) {
+            prefs.edit().putString("last_update_notification_tag", tag).apply()
+            val openIntent = Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl))
+            val pending = PendingIntent.getActivity(
+                this,
+                9001,
+                openIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val notification = NotificationCompat.Builder(this, "nibras-updates")
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher_round))
+                .setContentTitle("تحديث جديد متاح")
+                .setContentText("الإصدار $tag متاح الآن")
+                .setContentIntent(pending)
+                .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .build()
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            ) {
+                NotificationManagerCompat.from(this).notify(9001, notification)
+            }
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle("تحديث جديد متاح")
+            .setMessage("الإصدار $tag متاح الآن. هل تريد تنزيله وتثبيته؟")
+            .setPositiveButton("تنزيل التحديث") { _, _ ->
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl)))
+            }
+            .setNegativeButton("لاحقًا", null)
+            .setCancelable(true)
+            .show()
     }
 
     override fun onBackPressed() {
