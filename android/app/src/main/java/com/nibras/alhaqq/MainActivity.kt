@@ -17,6 +17,7 @@ import android.os.Build
 import android.os.Bundle
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.provider.Settings
 import android.webkit.JavascriptInterface
 import android.webkit.GeolocationPermissions
 import android.webkit.WebChromeClient
@@ -217,8 +218,8 @@ class MainActivity : AppCompatActivity() {
         if (!alreadyShown && (missingNotification || missingLocation)) {
             prefs.edit().putBoolean("permission_dialog_v1", true).apply()
             AlertDialog.Builder(this)
-                .setTitle("السماح بالإشعارات والموقع")
-                .setMessage("اسمح بالإشعارات لتصلك تنبيهات الأذان والأذكار، واسمح بالموقع لحساب مواقيت الصلاة في منطقتك.")
+                .setTitle("السماح بتنبيهات نبراس")
+                .setMessage("اسمح بالإشعارات لتصلك تنبيهات الأذان والأذكار والجمعة والتحديثات، واسمح بالموقع لحساب مواقيت الصلاة بدقة. سيفتح التطبيق إعدادات المنبهات الدقيقة وملء الشاشة وتشغيله بالخلفية حتى تعمل التنبيهات عند إغلاق الشاشة.")
                 .setCancelable(false)
                 .setPositiveButton("السماح") { _, _ -> requestNotificationThenLocation() }
                 .setNegativeButton("لاحقًا") { dialog, _ -> dialog.dismiss() }
@@ -254,7 +255,7 @@ class MainActivity : AppCompatActivity() {
                 101
             )
         } else {
-            requestExactAlarmIfNeeded()
+            showAdvancedNotificationSettingsDialog()
         }
     }
 
@@ -267,6 +268,36 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun showAdvancedNotificationSettingsDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("إكمال صلاحيات التنبيهات")
+            .setMessage("فعّل المنبهات الدقيقة وملء الشاشة واسمح للتطبيق بالعمل في الخلفية لتصل الأذان والأذكار والأذان عند إغلاق الهاتف.")
+            .setPositiveButton("المنبهات الدقيقة") { _, _ -> requestExactAlarmIfNeeded() }
+            .setNeutralButton("ملء الشاشة") { _, _ ->
+                if (Build.VERSION.SDK_INT >= 34) {
+                    val intent = Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT).apply {
+                        data = Uri.parse("package:$packageName")
+                    }
+                    startActivity(intent)
+                } else {
+                    startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                        putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                    })
+                }
+            }
+            .setNegativeButton("تشغيل بالخلفية") { _, _ ->
+                try {
+                    startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                        data = Uri.parse("package:$packageName")
+                    })
+                } catch (_: Exception) {
+                    startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                }
+            }
+            .setCancelable(true)
+            .show()
+    }
+
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
@@ -276,7 +307,7 @@ class MainActivity : AppCompatActivity() {
         if (requestCode == 100) {
             requestLocation()
         } else if (requestCode == 101) {
-            requestExactAlarmIfNeeded()
+            showAdvancedNotificationSettingsDialog()
         }
     }
 
