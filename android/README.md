@@ -4,7 +4,7 @@ This project wraps the clean HTML application in an Android WebView and adds nat
 
 ## Features
 - Exact prayer-time alarms sourced from the app's saved location
-- Daily dhikr reminder
+- Text reminders for morning and evening dhikr
 - Weekly Friday reminder to read Surah Al-Kahf
 - Boot and package replacement rescheduling
 - Optional anonymous Google Sheets open counter
@@ -28,3 +28,4 @@ function doPost(e) {
 
 Deploy as Web App: Execute as `Me`, access `Anyone`.
 In the app, call `NibrasAndroid.setAnalyticsEndpoint("https://script.google.com/macros/s/.../exec")` once from a trusted settings screen.
+- Dhikr audio one hour after Fajr and each remaining prayer

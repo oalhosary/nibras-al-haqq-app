@@ -25,7 +25,7 @@ Requirements:
 ## Features
 
 - Prayer-time reminders from saved location data
-- Daily dhikr reminder
+- Text reminders for morning and evening dhikr
 - Friday reminder to read Surah Al-Kahf
 - Boot and package-update rescheduling
 - Russian Quran translation with source attribution
@@ -45,3 +45,4 @@ name, phone number, account, exact location, or page contents.
 The public APK is signed and uses version `2.0.0`.
 Keep the signing key and passwords outside the repository.
 The repository may be used for direct APK distribution outside Google Play.
+- Dhikr audio one hour after each prayer

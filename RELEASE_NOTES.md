@@ -5,7 +5,7 @@
 - Signed APK for direct Android installation outside Google Play
 - Russian Quran interface and Elmir Kuliev translation
 - Prayer-time reminders
-- Daily dhikr reminder
+- Text reminders for morning and evening dhikr
 - Friday Surah Al-Kahf reminder
 - Native full-screen prayer reminder
 - Arabic Quran text
@@ -24,3 +24,4 @@
 Package: `com.nibras.alhaqq`
 Version: `2.0.0`
 Version code: `2`
+- Dhikr audio one hour after each prayer

@@ -7,6 +7,8 @@ import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -21,6 +23,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import org.json.JSONArray
@@ -45,7 +48,7 @@ class MainActivity : AppCompatActivity() {
         nativeReminderTitle = intent?.getStringExtra("nibras_title")
         nativeReminderBody = intent?.getStringExtra("nibras_body")
         createNotificationChannel()
-        requestPermissionsIfNeeded()
+        showFirstRunPermissionDialogIfNeeded()
         recordOpen()
         scheduleRecurringReminders()
 
@@ -110,13 +113,15 @@ class MainActivity : AppCompatActivity() {
             (function(){
               if(typeof calcPrayerForDate !== 'function') return '[]';
               var out=[];
+              var ac={on:true,p:{'Фаджр':1,'Зухр':1,'Аср':1,'Магриб':1,'Иша':1}};
+              try{var saved=JSON.parse(localStorage.getItem('nibras_adhan_cfg')||'null');if(saved){if(typeof saved.on==='boolean')ac.on=saved.on;if(saved.p)for(var name in ac.p)if(typeof saved.p[name]==='boolean'||typeof saved.p[name]==='number')ac.p[name]=saved.p[name]?1:0}}catch(e){}
               var d=new Date();
               for(var i=0;i<30;i++){
                 var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);
                 var key=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
                 try{
                   var r=rowForDate ? rowForDate(key) : calcPrayerForDate(key);
-                  out.push({date:key,fajr:r[1],dhuhr:r[3],asr:r[4],maghrib:r[5],isha:r[6]});
+                  out.push({date:key,fajr:r[1],dhuhr:r[3],asr:r[4],maghrib:r[5],isha:r[6],adhanOn:ac.on,p_fajr:ac.p['Фаджр'],p_dhuhr:ac.p['Зухр'],p_asr:ac.p['Аср'],p_maghrib:ac.p['Магриб'],p_isha:ac.p['Иша']});
                 }catch(e){}
               }
               return JSON.stringify(out);
@@ -135,13 +140,17 @@ class MainActivity : AppCompatActivity() {
             val names = listOf("fajr" to "Фаджр", "dhuhr" to "Зухр", "asr" to "Аср", "maghrib" to "Магриб", "isha" to "Иша")
             for (i in 0 until root.length()) {
                 val row = root.getJSONObject(i)
+                if (!row.optBoolean("adhanOn", true)) continue
                 val date = row.getString("date")
                 for ((key, title) in names) {
                     val time = row.optString(key)
-                    if (time.matches(Regex("\\d{2}:\\d{2}"))) alarms.add(Triple(date, time, title))
+                    if (row.optInt("p_$key", 1) == 1 && time.matches(Regex("\\d{2}:\\d{2}"))) {
+                        alarms.add(Triple(date, time, title))
+                    }
                 }
             }
             AlarmScheduler(this).schedulePrayerTimes(alarms)
+            AlarmScheduler(this).scheduleDhikrAfterPrayerTimes(alarms)
         } catch (_: Exception) {
         }
     }
@@ -149,37 +158,104 @@ class MainActivity : AppCompatActivity() {
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = getSystemService(NotificationManager::class.java)
+            val prefs = getSharedPreferences("nibras", Context.MODE_PRIVATE)
+            if (!prefs.getBoolean("reminders_sound_v1", false)) {
+                manager.deleteNotificationChannel("nibras-reminders")
+            }
             val channel = NotificationChannel(
                 "nibras-reminders",
                 "Nibras reminders",
-                NotificationManager.IMPORTANCE_HIGH
+                NotificationManager.IMPORTANCE_DEFAULT
             )
-            channel.description = "Prayer, dhikr, and Friday reminders"
+            channel.description = "Text reminders for dhikr and Friday"
+            val sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            channel.setSound(
+                sound,
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            channel.enableVibration(false)
+            channel.enableLights(false)
             manager.createNotificationChannel(channel)
+            if (!prefs.getBoolean("reminders_sound_v1", false)) {
+                prefs.edit().putBoolean("reminders_sound_v1", true).apply()
+            }
         }
     }
 
-    private fun requestPermissionsIfNeeded() {
+    private fun showFirstRunPermissionDialogIfNeeded() {
+        val prefs = getSharedPreferences("nibras", Context.MODE_PRIVATE)
+        val alreadyShown = prefs.getBoolean("permission_dialog_v1", false)
+        val missingNotification =
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        val missingLocation = locationPermissionsMissing()
+
+        if (!alreadyShown && (missingNotification || missingLocation)) {
+            prefs.edit().putBoolean("permission_dialog_v1", true).apply()
+            AlertDialog.Builder(this)
+                .setTitle("السماح بالإشعارات والموقع")
+                .setMessage("اسمح بالإشعارات لتصلك تنبيهات الأذان والأذكار، واسمح بالموقع لحساب مواقيت الصلاة في منطقتك.")
+                .setCancelable(false)
+                .setPositiveButton("السماح") { _, _ -> requestNotificationThenLocation() }
+                .setNegativeButton("لاحقًا") { dialog, _ -> dialog.dismiss() }
+                .show()
+        }
+    }
+
+    private fun locationPermissionsMissing(): Boolean {
         val locationPermissions = arrayOf(
             Manifest.permission.ACCESS_FINE_LOCATION,
             Manifest.permission.ACCESS_COARSE_LOCATION
         )
-        val missingLocation = locationPermissions.any {
+        return locationPermissions.any {
             ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
         }
-        if (missingLocation) {
-            ActivityCompat.requestPermissions(this, locationPermissions, 101)
-        }
+    }
+
+    private fun requestNotificationThenLocation() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
             ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 100)
+        } else {
+            requestLocation()
         }
+    }
+
+    private fun requestLocation() {
+        if (locationPermissionsMissing()) {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+                101
+            )
+        } else {
+            requestExactAlarmIfNeeded()
+        }
+    }
+
+    private fun requestExactAlarmIfNeeded() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val alarm = getSystemService(AlarmManager::class.java)
             if (!alarm.canScheduleExactAlarms()) {
                 startActivity(Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM))
             }
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 100) {
+            requestLocation()
+        } else if (requestCode == 101) {
+            requestExactAlarmIfNeeded()
         }
     }
 
@@ -195,9 +271,12 @@ class MainActivity : AppCompatActivity() {
             installId = UUID.randomUUID().toString()
             prefs.edit().putString("install_id", installId).apply()
         }
-        val endpoint = prefs.getString("analytics_endpoint", "") ?: ""
-        if (endpoint.isBlank()) return
-        val payload = "id=$installId&event=open&version=${BuildConfig.VERSION_NAME}"
+        val defaultEndpoint = "https://script.google.com/macros/s/AKfycbz6umczX9piro6CUJ0mjE1LOiEreiMkllfAXnBft6xjknvBsrfeQusjOqqOl-lQDTBN0w/exec"
+        val endpoint = prefs.getString("analytics_endpoint", defaultEndpoint) ?: defaultEndpoint
+        val firstOpen = !prefs.getBoolean("first_open_recorded_v1", false)
+        val event = if (firstOpen) "first_open" else "app_open"
+        val payload = "id=$installId&event=$event&version=${BuildConfig.VERSION_NAME}"
+        if (firstOpen) prefs.edit().putBoolean("first_open_recorded_v1", true).apply()
         Executors.newSingleThreadExecutor().execute {
             try {
                 val connection = URL(endpoint).openConnection() as HttpURLConnection
@@ -212,7 +291,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun scheduleRecurringReminders() {
-        AlarmScheduler(this).scheduleDailyDhikr()
+        AlarmScheduler(this).scheduleDhikrTextReminders()
         AlarmScheduler(this).scheduleFridayKahf()
     }
 

@@ -12,6 +12,83 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 class AlarmScheduler(private val context: Context) {
+    fun scheduleDhikrTextReminders() {
+        val alarmManager = context.getSystemService(AlarmManager::class.java)
+        scheduleRepeatingText(
+            alarmManager,
+            2001,
+            LocalTime.of(7, 0),
+            "أذكار الصباح",
+            "حان وقت أذكار الصباح",
+            "morning-dhikr"
+        )
+        scheduleRepeatingText(
+            alarmManager,
+            2002,
+            LocalTime.of(17, 0),
+            "أذكار المساء",
+            "حان وقت أذكار المساء",
+            "evening-dhikr"
+        )
+    }
+
+    private fun scheduleRepeatingText(
+        alarmManager: AlarmManager,
+        id: Int,
+        time: LocalTime,
+        title: String,
+        body: String,
+        kind: String
+    ) {
+        val intent = Intent(context, NotificationReceiver::class.java).apply {
+            putExtra("title", title)
+            putExtra("body", body)
+            putExtra("kind", kind)
+        }
+        val pending = PendingIntent.getBroadcast(
+            context,
+            id,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        var next = LocalDateTime.of(LocalDate.now(), time)
+        if (next.isBefore(LocalDateTime.now())) next = next.plusDays(1)
+        alarmManager.setRepeating(
+            AlarmManager.RTC_WAKEUP,
+            next.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(),
+            AlarmManager.INTERVAL_DAY,
+            pending
+        )
+    }
+
+    fun scheduleDhikrAfterPrayerTimes(entries: List<Triple<String, String, String>>) {
+        val alarmManager = context.getSystemService(AlarmManager::class.java)
+        entries.forEachIndexed { index, (date, time, _) ->
+            val dt = try {
+                LocalDateTime.of(
+                    LocalDate.parse(date),
+                    LocalTime.parse(time, DateTimeFormatter.ofPattern("HH:mm"))
+                ).plusHours(1)
+            } catch (_: Exception) {
+                null
+            }
+            val millis = dt?.atZone(ZoneId.systemDefault())?.toInstant()?.toEpochMilli() ?: return@forEachIndexed
+            if (millis <= System.currentTimeMillis()) return@forEachIndexed
+            val intent = Intent(context, NotificationReceiver::class.java).apply {
+                putExtra("title", "تذكير بالأذكار")
+                putExtra("body", "توقيت الأذكار الصوتي")
+                putExtra("kind", "dhikr")
+            }
+            val pending = PendingIntent.getBroadcast(
+                context,
+                4000 + index,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, pending)
+        }
+    }
+
     fun schedulePrayerTimes(entries: List<Triple<String, String, String>>) {
         val alarmManager = context.getSystemService(AlarmManager::class.java)
         entries.forEachIndexed { index, (date, time, title) ->
@@ -40,26 +117,6 @@ class AlarmScheduler(private val context: Context) {
         }
     }
 
-    fun scheduleDailyDhikr() {
-        val alarmManager = context.getSystemService(AlarmManager::class.java)
-        val intent = Intent(context, NotificationReceiver::class.java).apply {
-            putExtra("title", "Зикр дня")
-            putExtra("body", "СубханАллах ва бихамдихи")
-            putExtra("kind", "dhikr")
-        }
-        val pending = PendingIntent.getBroadcast(
-            context, 2000, intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val next = nextTimeToday(LocalTime.of(8, 0))
-        alarmManager.setRepeating(
-            AlarmManager.RTC_WAKEUP,
-            next,
-            AlarmManager.INTERVAL_DAY,
-            pending
-        )
-    }
-
     fun scheduleFridayKahf() {
         val alarmManager = context.getSystemService(AlarmManager::class.java)
         val intent = Intent(context, NotificationReceiver::class.java).apply {
@@ -86,9 +143,4 @@ class AlarmScheduler(private val context: Context) {
         )
     }
 
-    private fun nextTimeToday(time: LocalTime): Long {
-        var dt = LocalDateTime.of(LocalDate.now(), time)
-        if (dt.isBefore(LocalDateTime.now())) dt = dt.plusDays(1)
-        return dt.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-    }
 }
