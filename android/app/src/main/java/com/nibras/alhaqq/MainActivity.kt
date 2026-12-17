@@ -31,10 +31,14 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -451,6 +455,35 @@ class MainActivity : AppCompatActivity() {
             context.startService(
                 Intent(context, AdhanService::class.java).setAction(AdhanService.ACTION_STOP)
             )
+        }
+
+        @JavascriptInterface
+        fun shareApk(): String {
+            return try {
+                val sharedDir = File(context.cacheDir, "shared").apply { mkdirs() }
+                val apkCopy = File(sharedDir, "Nibras-Al-Haqq.apk")
+                FileInputStream(context.applicationInfo.sourceDir).use { input ->
+                    FileOutputStream(apkCopy).use { output -> input.copyTo(output) }
+                }
+                val uri = FileProvider.getUriForFile(
+                    context,
+                    "${context.packageName}.fileprovider",
+                    apkCopy
+                )
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/vnd.android.package-archive"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    putExtra(Intent.EXTRA_TEXT, "نبراس الحق — تطبيق القرآن والصلاة والأذكار")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                context.startActivity(
+                    Intent.createChooser(shareIntent, "مشاركة تطبيق نبراس")
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+                "ok"
+            } catch (_: Exception) {
+                "error"
+            }
         }
 
         @JavascriptInterface
