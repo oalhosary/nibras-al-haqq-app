@@ -35,7 +35,7 @@ class AdhanActivity : AppCompatActivity() {
             )
         }
 
-        val title = intent.getStringExtra("nibras_title") ?: "Время намаза"
+        val title = intent.getStringExtra("nibras_title") ?: "حان وقت الصلاة"
         val body = intent.getStringExtra("nibras_body") ?: ""
 
         val root = LinearLayout(this).apply {

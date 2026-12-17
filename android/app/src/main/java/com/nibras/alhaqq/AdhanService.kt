@@ -32,8 +32,8 @@ class AdhanService : Service() {
 
         val adhanIntent = Intent(this, AdhanActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            putExtra("nibras_title", "Время намаза: $title")
-            putExtra("nibras_body", "Наступило время намаза $title")
+            putExtra("nibras_title", "حان وقت صلاة $title")
+            putExtra("nibras_body", "حان الآن وقت صلاة $title")
         }
         try {
             startActivity(adhanIntent)
@@ -48,8 +48,8 @@ class AdhanService : Service() {
         val notification = NotificationCompat.Builder(this, "nibras-adhan-player")
             .setSmallIcon(R.mipmap.ic_launcher)
             .setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher_round))
-            .setContentTitle("Время намаза: $title")
-            .setContentText("Наступило время намаза $title")
+            .setContentTitle("حان وقت صلاة $title")
+            .setContentText("حان الآن وقت صلاة $title")
             .setContentIntent(pending)
             .setCategory(Notification.CATEGORY_ALARM)
             .setSilent(true)
@@ -59,7 +59,7 @@ class AdhanService : Service() {
         startForeground(7001, notification)
 
         player?.release()
-        val resource = if (title.contains("Фаджр")) R.raw.adhan_fajr else R.raw.adhan_normal
+        val resource = if (title.contains("الفجر")) R.raw.adhan_fajr else R.raw.adhan_normal
         player = MediaPlayer.create(this, resource)?.apply {
             setOnCompletionListener {
                 stopForeground(STOP_FOREGROUND_REMOVE)

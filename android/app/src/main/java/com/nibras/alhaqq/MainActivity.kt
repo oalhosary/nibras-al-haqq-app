@@ -119,7 +119,7 @@ class MainActivity : AppCompatActivity() {
             (function(){
               if(typeof calcPrayerForDate !== 'function') return '[]';
               var out=[];
-              var ac={on:true,p:{'Фаджр':1,'Зухр':1,'Аср':1,'Магриб':1,'Иша':1}};
+              var ac={on:true,p:{'الفجر':1,'الظهر':1,'العصر':1,'المغرب':1,'العشاء':1}};
               try{var saved=JSON.parse(localStorage.getItem('nibras_adhan_cfg')||'null');if(saved){if(typeof saved.on==='boolean')ac.on=saved.on;if(saved.p)for(var name in ac.p)if(typeof saved.p[name]==='boolean'||typeof saved.p[name]==='number')ac.p[name]=saved.p[name]?1:0}}catch(e){}
               var d=new Date();
               for(var i=0;i<30;i++){
@@ -127,7 +127,7 @@ class MainActivity : AppCompatActivity() {
                 var key=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
                 try{
                   var r=rowForDate ? rowForDate(key) : calcPrayerForDate(key);
-                  out.push({date:key,fajr:r[1],dhuhr:r[3],asr:r[4],maghrib:r[5],isha:r[6],adhanOn:ac.on,p_fajr:ac.p['Фаджр'],p_dhuhr:ac.p['Зухр'],p_asr:ac.p['Аср'],p_maghrib:ac.p['Магриб'],p_isha:ac.p['Иша']});
+                  out.push({date:key,fajr:r[1],dhuhr:r[3],asr:r[4],maghrib:r[5],isha:r[6],adhanOn:ac.on,p_fajr:ac.p['الفجر'],p_dhuhr:ac.p['الظهر'],p_asr:ac.p['العصر'],p_maghrib:ac.p['المغرب'],p_isha:ac.p['العشاء']});
                 }catch(e){}
               }
               return JSON.stringify(out);
@@ -143,7 +143,7 @@ class MainActivity : AppCompatActivity() {
         val alarms = mutableListOf<Triple<String, String, String>>()
         try {
             val root = JSONArray(json)
-            val names = listOf("fajr" to "Фаджр", "dhuhr" to "Зухр", "asr" to "Аср", "maghrib" to "Магриб", "isha" to "Иша")
+            val names = listOf("fajr" to "الفجر", "dhuhr" to "الظهر", "asr" to "العصر", "maghrib" to "المغرب", "isha" to "العشاء")
             for (i in 0 until root.length()) {
                 val row = root.getJSONObject(i)
                 if (!row.optBoolean("adhanOn", true)) continue
@@ -170,7 +170,7 @@ class MainActivity : AppCompatActivity() {
             }
             val channel = NotificationChannel(
                 "nibras-reminders",
-                "Nibras reminders",
+                "تذكيرات نبراس",
                 NotificationManager.IMPORTANCE_DEFAULT
             )
             channel.description = "Text reminders for dhikr and Friday"
