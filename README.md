@@ -5,8 +5,8 @@ Android reminders.
 
 ## Downloads
 
-- `Nibras-al-Haqq-v1.0.apk` is a debug APK for testing.
-- `Nibras-al-Haqq-ru-v8-with-Russian-translation.html` is the standalone HTML version.
+- `Nibras-al-Haqq-v2.0.0.apk` is the signed public-release APK.
+- `Nibras-al-Haqq-index-fixed.html` is the standalone HTML version.
 
 ## Android project
 
@@ -42,5 +42,6 @@ name, phone number, account, exact location, or page contents.
 
 ## Privacy and distribution
 
-This APK is a debug build and is intended for testing. A release build requires a
-protected signing key and Play Store or distribution-specific signing.
+The public APK is signed and uses version `2.0.0`.
+Keep the signing key and passwords outside the repository.
+The repository may be used for direct APK distribution outside Google Play.
