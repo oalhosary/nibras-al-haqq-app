@@ -795,7 +795,7 @@ body:not(:has(#home.active)) .top .brand h1{font-size:clamp(24px,3vw,32px)}
 #lxBanner span{display:block;font-size:13.5px;opacity:.9;line-height:1.7}
 @media(prefers-reduced-motion:reduce){#lxBanner .lx-ic,.progress i,.next-card>.muted:first-child::before{animation:none}#pageReader.turn-n,#pageReader.turn-p{animation:none}}
 </style>
-<style id="home-collapse-css">#dedication summary.dtitle{cursor:pointer;list-style:none}#dedication summary.dtitle::-webkit-details-marker{display:none}#hijriCalendarCard.collapsed > :not(.statrow){display:none!important}.prayer-tracker-card.collapsed > :not(.prayer-tracker-head){display:none!important}.collapse-card-btn{margin-inline-start:auto}</style>
+
 </head>
 <body>
 <noscript><div style="position:sticky;top:0;z-index:99999;background:#fff3cd;color:#3b2f1e;padding:14px 16px;text-align:center;font:16px/1.8 Tahoma,sans-serif;border-bottom:2px solid #bd9954;direction:rtl">⚠️ هذا العارض لا يشغّل أدوات الصفحة (التنقل والأزرار). افتح الملف بمتصفح مثل <b>Safari</b> أو <b>Chrome</b> ليعمل كاملًا.</div></noscript>
@@ -804,10 +804,9 @@ body:not(:has(#home.active)) .top .brand h1{font-size:clamp(24px,3vw,32px)}
 <main class="shell">
 <nav class="nav" id="nav"><button data-tab="home" class="active">الرئيسية</button><button data-tab="quran">القرآن الكريم</button><button data-tab="prayer">مواقيت الصلاة</button><button data-tab="hadiths">الأربعون النووية</button><button data-tab="stories">قصص الأنبياء</button><button data-tab="qibla">اتجاه القبلة</button><button data-tab="memorize">حفظ ومراجعة</button><button data-tab="adhkar">الأذكار</button><button data-tab="history">سجل العبادة</button><button data-tab="khatma">الختمة والإنجاز</button><button data-tab="notes">ملاحظاتي</button></nav>
 <section id="home" class="section active"><div class="grid">
-<details class="card span-12" id="dedication" open style="border:1px solid var(--gold);text-align:center"><summary class="dtitle">إهداء</summary><div class="dsep">۞ ۞ ۞</div><div class="dq">قال تعالى:</div><div class="ayahtext" id="dedicationAyah"></div><div class="dsep">۞</div><p class="dp">هذا العمل صدقة جارية عن روح عمي الشهيد الحبيب <b>أبو مالك الحصري</b>، وعن أبنائه، وأبناء عمتي، وأصدقائي، وعن أرواح شهداء فلسطين وأمواتها، تقبّلهم الله في الفردوس الأعلى.</p><p class="dp">اللهم تقبّلهم في الشهداء والصالحين، وارفع درجاتهم في عليّين، واخلفهم في أهلهم خيرًا، واجمعنا بهم في جنات النعيم مع النبيين والصديقين والشهداء والصالحين، وحسُن أولئك رفيقًا. اللهم اجعل ما نقرؤه ونتدبره ونذكره في هذا العمل في ميزان حسناتهم، وأجرًا جاريًا لهم لا ينقطع.</p></details>
+<div class="card span-12" id="dedication" style="border:1px solid var(--gold);text-align:center"><div class="dtitle">إهداء</div><div class="dsep">۞ ۞ ۞</div><div class="dq">قال تعالى:</div><div class="ayahtext" id="dedicationAyah"></div><div class="dsep">۞</div><p class="dp">هذا العمل صدقة جارية عن روح عمي الشهيد الحبيب <b>أبو مالك الحصري</b>، وعن أبنائه، وأبناء عمتي، وأصدقائي، وعن أرواح شهداء فلسطين وأمواتها، تقبّلهم الله في الفردوس الأعلى.</p><p class="dp">اللهم تقبّلهم في الشهداء والصالحين، وارفع درجاتهم في عليّين، واخلفهم في أهلهم خيرًا، واجمعنا بهم في جنات النعيم مع النبيين والصديقين والشهداء والصالحين، وحسُن أولئك رفيقًا. اللهم اجعل ما نقرؤه ونتدبره ونذكره في هذا العمل في ميزان حسناتهم، وأجرًا جاريًا لهم لا ينقطع.</p></div>
 <div class="card span-8"><div class="homehero"><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" id="ringFg" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg><div class="ringtxt"><b id="homePages">0 صفحة</b><small id="goalText">هدفك اليومي: 4 صفحات</small></div></div><div class="homeinfo"><span class="pill" id="todayLabel">اليوم</span><div class="muted" style="margin-top:8px">تابع من حيث توقفت</div><div class="rt" id="resumeTitle">—</div><div class="muted" id="resumeMeta"></div><div class="actions" style="margin-top:12px"><button class="btn primary" id="resumeBtn">تابع القراءة</button></div></div></div><div class="week" id="weekStrip"></div><div class="progress" style="display:none"><i id="homeProgress"></i></div></div>
 <div class="card span-4"><div class="muted">موعد الصلاة القادمة</div><div class="big" id="nextPrayer">—</div><div id="countdown" class="muted">يتم تحديث العدّاد أثناء فتح الصفحة</div><div class="muted" id="todayDate" style="margin-top:8px"></div></div>
-<div class="card span-12" id="hijriCalendarCard"><div class="statrow"><h3>التقويم الهجري</h3><div class="actions"><button type="button" class="btn" id="hijriPrev">السابق</button><button type="button" class="btn" id="hijriToday">اليوم</button><button type="button" class="btn" id="hijriNext">التالي</button></div></div><div class="big" id="hijriMonthTitle"></div><div class="hijri-weekdays"><span>سبت</span><span>أحد</span><span>اثنين</span><span>ثلاثاء</span><span>أربعاء</span><span>خميس</span><span>جمعة</span></div><div class="hijri-grid" id="hijriCalendarGrid"></div></div>
 <div class="card span-6"><h3>آية تتدبرها اليوم</h3><div class="ayahtext" id="dailyAyah">إِنَّ مَعَ الْعُسْرِ يُسْرًا</div><div class="muted" id="dailyRef">سورة الشرح — ٦</div><p class="muted">اجعل لك وقفة مع معنى الآية وتدبّر ما فيها.</p><button class="btn" onclick="tab('quran')">افتح المصحف</button></div>
 <div class="card span-6"><h3>ذكر اليوم</h3><div class="ayahtext" id="dailyDhikr" style="font-size:25px">سُبْحَانَ اللهِ وَبِحَمْدِهِ</div><p class="muted" id="dailyDhikrSrc">من الأذكار العظيمة، ويمكنك التسبيح بها دون تقييد نفسك بعدد هنا.</p><button class="btn" onclick="tab('adhkar')">افتح الأذكار</button></div>
 <div class="card span-12 prayer-tracker-card">
@@ -1900,7 +1899,7 @@ for(const [host,cls] of [[document.getElementById('moreSheet'),''],[document.que
 .top:after{pointer-events:none;z-index:0}
 </style>
 <dialog id="duaBox" class="nbdlg" dir="rtl"><button type="button" class="x" id="duaClose" aria-label="إغلاق">✕</button><h2>أدعية مأثورة</h2><div id="duaList"></div></dialog>
-<style id="hijri-calendar-css">#hijriCalendarCard{direction:rtl}#hijriCalendarCard .statrow{align-items:center}#hijriCalendarCard .actions{margin:0;gap:6px}#hijriCalendarCard .btn{min-height:34px;padding:6px 10px}#hijriMonthTitle{text-align:center;margin:8px 0 12px;color:var(--green2)}.hijri-weekdays,.hijri-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.hijri-weekdays{text-align:center;color:var(--muted);font-size:12px;margin-bottom:6px}.hijri-grid{align-items:stretch}.hijri-day{min-height:64px;border:1px solid var(--line);border-radius:12px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 2px}.hijri-day b{font-size:18px;color:var(--green2)}.hijri-day small{color:var(--muted);font-size:11px}.hijri-day.today{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);background:var(--soft)}.hijri-day.blank{border:0;background:transparent}@media(max-width:760px){.hijri-grid,.hijri-weekdays{gap:3px}.hijri-day{min-height:54px}.hijri-weekdays{font-size:10px}}</style><script id="nb-extras">(()=>{
+<script id="nb-extras">(()=>{
 const $=id=>document.getElementById(id),say=m=>{try{toast(m)}catch(e){}};
 /* 1) زر مشاركة التطبيق — يشارك ملف الـAPK نفسه داخل التطبيق */
 const ab=document.querySelector('#aboutBox .aboutPersonal');
@@ -1939,31 +1938,6 @@ let f=$('fastLine');if(!f){f=document.createElement('div');f.id='fastLine';t.aft
 const a=fast(n),b=fast(tm);f.textContent=a?'اليوم: '+a:(b?'غدًا: '+b:'')}
 hijri();setInterval(hijri,6e5);
 
-(()=>{let monthOffset=0;
-const partsFmt=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'});
-const titleFmt=new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura',{month:'long',year:'numeric'});
-const ar=n=>new Intl.NumberFormat('ar').format(n);
-const parts=d=>{const o={};partsFmt.formatToParts(d).forEach(x=>{if(x.type==='day'||x.type==='month'||x.type==='year')o[x.type]=+x.value});return o};
-function anchorDate(){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+Math.round(monthOffset*29.530588));return d}
-function render(){
- const grid=document.getElementById('hijriCalendarGrid');if(!grid)return;
- const anchor=anchorDate(),target=parts(anchor);
- document.getElementById('hijriMonthTitle').textContent=titleFmt.format(anchor);
- const days=[];
- for(let i=-45;i<=45;i++){const d=new Date(anchor);d.setDate(d.getDate()+i);const p=parts(d);if(p.year===target.year&&p.month===target.month)days.push({d,p})}
- days.sort((a,b)=>a.d-b.d);
- if(!days.length){grid.innerHTML='<p class="muted">تعذر تحميل التاريخ الهجري لهذا الشهر.</p>';return}
- const off=(days[0].d.getDay()+1)%7;let h='';
- for(let i=0;i<off;i++)h+='<span class="hijri-day blank"></span>';
- const today=parts(new Date());
- days.forEach(x=>{const td=parts(new Date());const isToday=x.p.year===today.year&&x.p.month===today.month&&x.p.day===today.day;h+=`<div class="hijri-day ${isToday?'today':''}"><b>${ar(x.p.day)}</b><small>${ar(x.d.getDate())} / ${ar(x.d.getMonth()+1)}</small></div>`});
- grid.innerHTML=h;
-}
-document.getElementById('hijriPrev').onclick=()=>{monthOffset--;render()};
-document.getElementById('hijriNext').onclick=()=>{monthOffset++;render()};
-document.getElementById('hijriToday').onclick=()=>{monthOffset=0;render()};
-render();
-})();
 /* 5) أدعية مأثورة */
 const D=[
 ['دعاء الاستخارة','اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ، فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ، وَتَعْلَمُ وَلَا أَعْلَمُ، وَأَنْتَ عَلَّامُ الْغُيُوبِ. اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي، فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي ثُمَّ بَارِكْ لِي فِيهِ، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي، فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ، وَاقْدُرْ لِي الْخَيْرَ حَيْثُ كَانَ ثُمَّ أَرْضِنِي بِهِ.','بعد ركعتين من غير الفريضة، ويسمّي حاجته عند قوله «هذا الأمر». رواه البخاري.'],
@@ -2262,16 +2236,5 @@ document.getElementById('adhTestF').onclick=()=>{try{if(window.NibrasAndroid)win
 document.getElementById('adhStop').onclick=()=>{try{if(window.NibrasAndroid)window.NibrasAndroid.stopAdhan()}catch(e){}};
 })();
 </script>
-<script id="home-collapse-js">
-(()=>{
-const make=(card,container)=>{
- if(!card||!container||container.querySelector('.collapse-card-btn'))return;
- const b=document.createElement('button');b.type='button';b.className='btn collapse-card-btn';b.textContent='طي';
- b.onclick=()=>{const collapsed=card.classList.toggle('collapsed');b.textContent=collapsed?'فتح':'طي'};
- container.appendChild(b);
-};
-make(document.getElementById('hijriCalendarCard'),document.querySelector('#hijriCalendarCard .actions'));
-make(document.querySelector('.prayer-tracker-card'),document.querySelector('.prayer-tracker-head'));
-})();
-</script>
+
 </body></html>
