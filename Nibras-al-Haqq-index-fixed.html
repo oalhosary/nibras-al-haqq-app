@@ -1616,7 +1616,6 @@ body:not(:has(#home.active)) .top .brand h1{font-size:clamp(24px,3vw,32px)}
 
 <div class="card span-12" id="hijriCalendarCard"><div class="statrow"><h3>التقويم الهجري</h3><div class="actions"><button type="button" class="btn" id="hijriPrev">السابق</button><button type="button" class="btn" id="hijriToday">اليوم</button><button type="button" class="btn" id="hijriNext">التالي</button></div></div><div class="big" id="hijriMonthTitle"></div><div class="hijri-weekdays"><span>سبت</span><span>أحد</span><span>اثنين</span><span>ثلاثاء</span><span>أربعاء</span><span>خميس</span><span>جمعة</span></div><div class="hijri-grid" id="hijriCalendarGrid"></div></div>
 
-<div class="card span-12"><div class="statrow"><h3>مواقيت الصلاة — حسب موقعك</h3><span class="pill" id="prayerModeBadge">حساب محلي تلقائي</span></div><div class="prayergrid" id="homePrayers"></div><small class="muted">تُحسب المواقيت تلقائيًا حسب التاريخ والإحداثيات، والشروق للمعرفة وليس صلاة مفروضة.</small></div>
 
 <div class="card span-6"><h3>آية تتدبرها اليوم</h3><div class="ayahtext" id="dailyAyah">إِنَّ مَعَ الْعُسْرِ يُسْرًا</div><div class="muted" id="dailyRef">سورة الشرح — ٦</div><p class="muted">اجعل لك وقفة مع معنى الآية وتدبّر ما فيها.</p><button class="btn" onclick="tab('quran')">افتح المصحف</button></div>
 
@@ -3812,7 +3811,7 @@ if(ab){
 
 /* اختياري: رابط تحميل مباشر لملف الـAPK بعد رفعه (Google Drive / GitHub...) يُستخدم فقط عند التشغيل خارج التطبيق */
 
-const APK_URL='';
+const APK_URL='https://github.com/oalhosary/nibras-al-haqq-app/releases/download/v2.0.3/app-debug.apk';
 
 const MSG='نبراس الحق: تطبيق للقرآن والصلاة والأذكار يعمل دون إنترنت، عمل شخصي لوجه الله تعالى.';
 
@@ -3826,7 +3825,6 @@ b.onclick=async()=>{
 
 /* 1) داخل تطبيق الأندرويد: مشاركة ملف الـAPK عبر الإضافة الأصلية ShareApk */
 
-try{const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()){await C.registerPlugin('ShareApk').share({title:'نبراس',text:MSG});return}}catch(e){if(!(e&&/cancel/i.test(String(e.message||e))))say('تعذّرت مشاركة ملف التطبيق')}
 
 /* 2) خارج التطبيق: مشاركة رابط الـAPK إن وُجد، وإلا نص التعريف */
 
