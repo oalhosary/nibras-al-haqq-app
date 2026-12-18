@@ -6,7 +6,7 @@ import android.content.Intent
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        AlarmScheduler(context).scheduleDhikrTextReminders()
+        AlarmScheduler(context).scheduleDailyDhikr()
         AlarmScheduler(context).scheduleFridayKahf()
     }
 }

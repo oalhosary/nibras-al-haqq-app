@@ -15,8 +15,8 @@ android {
         applicationId = "com.nibras.alhaqq"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "2.0.5"
+        versionCode = 2
+        versionName = "2.0.0"
     }
 
     signingConfigs {
